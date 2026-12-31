@@ -2,6 +2,8 @@
 
 **Juan Camilo Osorio-Oviedo** · 31 December 2026
 
+**Attribution correction, 31 December 2026.** [Bennet Luis Koch, 26 December 2026](https://doi.org/10.5281/zenodo.25664503) already proved the limit below, supplied a Lean proof, and obtained relative counts for whole blocks in a common row. We missed that preprint in the initial posting. Koch used [Adam Henriksson's short-list theorem for problem 451](https://doi.org/10.5281/zenodo.25479656). In particular, Koch's Lemma 3 already gives the key sharp local estimate used in the counting argument. We claim no priority for the limit, its formalization or that estimate. This revision leaves the proofs and code unchanged.
+
 [Article (PDF)](paper/binomial.pdf) · [TeX](paper/binomial.tex) · [Final Lean theorems](lean/Good1095/Solution.lean) · [Audit queries](lean/Audit.lean)
 
 Let $g(k)$ be the least $n>k+1$ for which every prime factor of $\binom nk$ exceeds $k$. We prove
@@ -19,6 +21,8 @@ For a fixed number of lower indices $1\le k_i\le K$, put $m=a+dj$ with $a\ge0$ a
 $$N\Delta\left(1+O\left(\exp(-\gamma K/\log K)\right)\right).$$
 
 Here $\varepsilon>0$ is fixed, $\gamma>0$ depends on it and the number of indices, and $\Delta$ is the product of the local densities defined in the paper. The estimate is uniform in the progression, including nonunit steps, and in the list of lower indices. A vanishing local density gives exactly zero. Compared with a full-period count, the main issue is the relative error on much shorter intervals.
+
+Koch's Theorem 3 counts a common **upper index** over consecutive lower indices. Here the common variable is the **shift** $m$, with varying upper indices $m+k_i$, and the list has fixed length. The progression step is arbitrary. The single-index case with $k_1=K$ and unit step is already covered by the earlier work. The application to simultaneous shifts also uses the same sharp-counting mechanism.
 
 The proof applies the bounded-cluster argument of [James Brofos](https://github.com/sesco-llc/erdos-451/tree/37c03502cdb579d15fa4200d620206c10a81ab6d) from the solution of Erdős problem 451. Its arithmetic input is [OpenAI's joint radical bound](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Vojta/Unbounded/LinearForms/Bounds.lean). The proof separates primes with little room in the first digit and then expands around smooth interval weights. Keeping track of the negative part of each remainder lets us remove second-digit failures without losing the relative error. See also [Alvarez's earlier fixed-rate bound](https://github.com/Gusanidas/erdos-1095/tree/b8b06bc744fa76f27532021d1b33f37af4cdcfc4) and [Sorenson, Sorenson and Webster, §5](https://msp.org/obs/2020/4-1/obs-v4-n1-p23-s.pdf).
 

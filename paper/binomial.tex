@@ -36,7 +36,7 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\color{teal}\small\textsc{Research article \enspace / \enspace Number theory}}\par
+{\color{teal}\small\textsc{Research note \enspace / \enspace Revised attribution}}\par
 \vspace{10pt}
 {\LARGE\bfseries\color{ink}A subexponential bound for the\\[3pt] Erd\H{o}s--Selfridge function\par}
 \vspace{10pt}
@@ -46,15 +46,15 @@
 \end{center}
 \begin{abstract}
 Let $g(k)$ be the least integer $n>k+1$ such that $\binom nk$ has no prime
-factor at most $k$. We prove $\lim_{k\to\infty} g(k)^{1/k}=1$, as conjectured
-by Ecklund, Erd\H{o}s and Selfridge in 1974. In fact, in every interval of at
+factor at most $k$. Koch proved $\lim_{k\to\infty} g(k)^{1/k}=1$ in December
+2026, settling a 1974 conjecture of Ecklund, Erd\H{o}s and Selfridge.
+We give a separate verification and treat simultaneous shifts in arithmetic
+progressions. In every interval of at
 least $\exp(\varepsilon k)$ consecutive integers, the proportion of admissible
 shifts agrees with its full-period density up to an exponentially small relative
-error in $k/\log k$. We allow several binomial coefficients and arbitrary
-arithmetic progressions. The proof combines Brofos's bounded-cluster estimate
+error in $k/\log k$. The proof combines Brofos's bounded-cluster estimate
 from OpenAI's joint radical theorem with a Fourier argument. An expansion
-around smooth local weights recovers the sharp interval conditions and
-accounts for carries in the second digit.
+around smooth local weights, also used by Koch, handles second-digit carries.
 \end{abstract}
 
 \sect{The problem and the result}
@@ -86,6 +86,14 @@ fixed positive exponential rate. The stronger conjecture~(5) of
 order of magnitude asked for in the modern problem~1095 \cite{fc} remain
 unsettled by this argument.
 
+\paragraph{Prior work and correction.}
+Koch \cite[Theorem~1 and (1)]{koch} proved Theorem~\ref{th:root}
+before this note, with a Lean verification, using Henriksson's
+short-list theorem \cite[Theorem~3.1]{hen}. We missed that preprint
+in the first posting. We claim no priority for the limit, its formal
+verification or the passage from smooth to sharp local counts.
+Our Lean proof uses the separate implementation of \cite{brofos}.
+
 We give a counting form. Let $1\le k_1,\ldots,k_r\le K$ and
 $m(j)=a+dj$ with integers $a\ge0$, $d\ge1$. Call $j\ge0$ admissible if
 \begin{equation}\label{eq:good}
@@ -109,6 +117,21 @@ The estimate is uniform in $a,d,J$ and the list of $k_i$ as $K\to\infty$.
 The constants may depend on $r$ and $\varepsilon$. When $\Delta=0$ the
 count vanishes identically.
 \end{theorem}
+
+Koch \cite[Theorem~3]{koch} counts a common upper index with a whole
+block of lower indices, after taking account of a compulsory divisor.
+In Theorem~\ref{th:count} it is the shift $m$ that is common. The
+upper indices are $m+k_i$, the list has fixed length, and the step
+$d$ can have arbitrary common factors with $K!$. The single-index
+case $k_1=K$, $d=1$ also follows from Koch's theorem, with a harmless
+change of the left endpoint and of the fixed exponential rate.
+Indeed, his $D$ then divides $K+1$, and at most $2K+1$ terms are
+lost at his lower cutoff. Applying his Theorems~2 and~3 to a window
+of length $\lfloor\exp(\varepsilon K/2)\rfloor$ gives
+$\Delta\gg\exp(-\varepsilon K/2)$, so the cutoff is negligible.
+His Lemma~3 already provides the sharp local estimate needed here.
+The argument below spells out the progression case and its dependence
+on the arithmetic input.
 
 \begin{proof}[Proof of Theorem~\ref{th:root} from Theorem~\ref{th:count}]
 Use $r=1$, $K=k_1=k$, $a=0$, $d=1$. Each local density is positive,
@@ -300,6 +323,10 @@ decay in Lemma~\ref{lem:smooth}. We expand around a smooth function
 supported inside each interval. When few error factors occur, we fix
 the corresponding residues exactly. When many occur, we only need
 their small mean absolute values.
+
+Compare Koch \cite[Lemma~3]{koch}. In particular the identity controlling
+the negative part, conditioning on products of prime squares and
+the truncation of the expansion below occur in that proof.
 
 \begin{lemma}\label{lem:sharp}
 Fix $0<c,b,\lambda<1$ and $C>0$. For each $p$ in a set $S$ of primes
@@ -494,6 +521,16 @@ Math. Comp. \textbf{28} (1974), 647--649.
 The Formal Conjectures authors,
 \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1095.lean}{\emph{Erd\H{o}s Problem 1095}},
 problem statement and variants, consulted December 2026.
+
+\bibitem{hen}
+A.~Henriksson,
+\href{https://doi.org/10.5281/zenodo.25479656}{\emph{Short intervals in Erd\H{o}s problem 451}},
+revision of 21 December 2026.
+
+\bibitem{koch}
+B.\,L.~Koch,
+\href{https://doi.org/10.5281/zenodo.25664503}{\emph{Common rows of binomial coefficients free of small prime factors}},
+version 1.0, 26 December 2026.
 
 \bibitem{oai}
 OpenAI,
