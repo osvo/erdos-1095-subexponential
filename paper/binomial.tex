@@ -1,0 +1,510 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,mathtools,newtxtext,newtxmath,microtype}
+\usepackage[top=24mm,bottom=25mm,left=27mm,right=27mm,headheight=15pt,footskip=12mm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{163451}
+\definecolor{teal}{HTML}{00655D}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={A subexponential bound for the Erdos--Selfridge function},
+ pdfauthor={Juan Camilo Osorio-Oviedo}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{The Erd\H{o}s--Selfridge function}}
+\fancyhead[R]{\small\color{ink}J.\,C. Osorio-Oviedo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\bn}[2]{\binom{#1}{#2}}
+\newcommand{\bo}[2]{\href{https://github.com/sesco-llc/erdos-451/blob/37c03502cdb579d15fa4200d620206c10a81ab6d/lean/shared/Erdos451/#1.lean}{\texttt{#2}}}
+\newcommand{\eu}[1]{\e^{2\pi i #1}}
+\numberwithin{equation}{section}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{teal}\small\textsc{Research article \enspace / \enspace Number theory}}\par
+\vspace{10pt}
+{\LARGE\bfseries\color{ink}A subexponential bound for the\\[3pt] Erd\H{o}s--Selfridge function\par}
+\vspace{10pt}
+{\large Juan Camilo Osorio-Oviedo}\par
+\vspace{4pt}
+{\small 31 December 2026}
+\end{center}
+\begin{abstract}
+Let $g(k)$ be the least integer $n>k+1$ such that $\binom nk$ has no prime
+factor at most $k$. We prove $\lim_{k\to\infty} g(k)^{1/k}=1$, as conjectured
+by Ecklund, Erd\H{o}s and Selfridge in 1974. In fact, in every interval of at
+least $\exp(\varepsilon k)$ consecutive integers, the proportion of admissible
+shifts agrees with its full-period density up to an exponentially small relative
+error in $k/\log k$. We allow several binomial coefficients and arbitrary
+arithmetic progressions. The proof combines Brofos's bounded-cluster estimate
+from OpenAI's joint radical theorem with a Fourier argument. An expansion
+around smooth local weights recovers the sharp interval conditions and
+accounts for carries in the second digit.
+\end{abstract}
+
+\sect{The problem and the result}
+For $k\ge2$ put
+\[
+ g(k)=\min\left\{n>k+1:\gcd\left(\bn nk,k!\right)=1\right\}.
+\]
+The minimum exists. For example, take $n=k+m$ where $m$ is a sufficiently
+large multiple of the least power of each prime $p\le k$ that exceeds $k$.
+There are then no carries in the addition of $m$ and $k$ in any such base.
+Kummer's theorem gives the required coprimality.
+
+\begin{theorem}\label{th:root}
+The Erd\H{o}s--Selfridge function satisfies
+\[
+ \lim_{k\to\infty}g(k)^{1/k}=1.
+\]
+\end{theorem}
+
+This is conjecture~(4) of Ecklund, Erd\H{o}s and Selfridge
+\cite[p.~648]{ees}. Their upper bound was $\exp((1+o(1))k)$.
+Alvarez \cite{alvarez} obtained $\log g(k)<0.427k$ for all sufficiently
+large $k$ using a weighted Fourier sieve and a separate count of
+second-digit failures. A recent proof by Brofos \cite{brofos} gives
+subexponential bounds for a different prime-avoidance problem, Erd\H{o}s
+problem~451. Its key arithmetic estimate allows us to work with every
+fixed positive exponential rate. The stronger conjecture~(5) of
+\cite{ees}, namely $g(k)<\exp(C\pi(k))$ for some absolute $C$, and the
+order of magnitude asked for in the modern problem~1095 \cite{fc} remain
+unsettled by this argument.
+
+We give a counting form. Let $1\le k_1,\ldots,k_r\le K$ and
+$m(j)=a+dj$ with integers $a\ge0$, $d\ge1$. Call $j\ge0$ admissible if
+\begin{equation}\label{eq:good}
+ \gcd\left(\prod_{i=1}^r \binom{m(j)+k_i}{k_i},\,K!\right)=1.
+\end{equation}
+For each prime $p\le K$ put $e_p=\min\{e:p^e>K\}$. Let $\delta_p$ be
+the proportion of classes $j\bmod p^{e_p}$ for which none of the $r$
+binomial coefficients is divisible by $p$. This is well-defined by
+Kummer's theorem, since each $k_i$ has at most $e_p$ base-$p$ digits.
+The Chinese remainder theorem gives the full-period density
+$\Delta=\prod_{p\le K}\delta_p$.
+
+\begin{theorem}\label{th:count}
+Fix $r\ge1$ and $\varepsilon>0$. There is $\gamma>0$ such that, for every
+interval $J$ of $N\ge\exp(\varepsilon K)$ consecutive nonnegative integers,
+\[
+ \#\{j\in J:j\text{ is admissible}\}
+   =N\Delta\bigl(1+O(\exp(-\gamma K/\log K))\bigr).
+\]
+The estimate is uniform in $a,d,J$ and the list of $k_i$ as $K\to\infty$.
+The constants may depend on $r$ and $\varepsilon$. When $\Delta=0$ the
+count vanishes identically.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{th:root} from Theorem~\ref{th:count}]
+Use $r=1$, $K=k_1=k$, $a=0$, $d=1$. Each local density is positive,
+since $j\equiv0\bmod p^{e_p}$ passes the test. For any fixed $\varepsilon>0$
+the interval starting at $2$ of length $\lceil\exp(\varepsilon k)\rceil$
+therefore contains an admissible $j$ for large $k$. Thus
+$k+1<g(k)\le k+1+\lceil\exp(\varepsilon k)\rceil$.
+Take $k$th roots and then let $\varepsilon$ decrease to zero.
+\end{proof}
+
+\sect{The arithmetic input}
+
+We use a lemma of Brofos \cite{brofos}. We include its derivation from
+the rational joint radical inequality to specify the precise arithmetic
+input and the role of the exceptional set.
+
+\begin{lemma}[Brofos]\label{lem:cluster}
+Fix a positive integer $B$ and $0<\eta<1$. Let $S$ be a finite set of
+primes, $P=\prod_{p\in S}p$, and let $c_p$ be a unit modulo $p$ for each
+$p\in S$. There are $O_{B,\eta}(1)$ integers $z$ such that
+\[
+ |z|\le P^{1-\eta},\qquad
+ z\equiv c_p h_p\pmod p\quad(p\in S),\qquad
+ h_p\in\Z,\quad |h_p|\le B.
+\]
+The labels $h_p$ may depend on both $p$ and $z$.
+\end{lemma}
+
+For $y=u/v\in\Q$ in lowest terms, $v>0$, set $h(y)=\log\max(|u|,v)$.
+For a finite set $A\subset\Q$ and a tuple $y=(y_1,\ldots,y_l)$ avoiding
+$A$, write $R_A(y)$ for the sum of $\log p$ over the primes dividing
+any denominator $v_i$ or any nonzero integer $u_i t-v_i s$, with
+$s/t\in A$ in lowest terms. Each prime is counted once across the
+whole tuple. The rational case of OpenAI's joint radical theorem
+\cite{oai} states that, for $A=\{0,1\}$, fixed $l\ge1$ and $\delta>0$,
+there is a nonzero polynomial $G$ over $\Q$ such that, if $G(y)\ne0$,
+\begin{equation}\label{eq:marked}
+ (|A|-1-\delta)\sum_i h(y_i)\le R_A(y)+O_{A,l,\delta}(1).
+\end{equation}
+Here and below the condition $y_i\notin A$ is understood.
+The specialization is \bo{Rational}{joint\_of\_oai} in \cite{brofos}.
+The shared counting of primes is essential.
+
+For clarity, \eqref{eq:marked} extends to every finite rational set
+$A$ of size at least two, as in \bo{Marks}{markedBound}.
+For two marks use an affine change of variable. Otherwise send three
+marks to $0,u,1$ by an affine map, with $0<u<1$. Write $u=m/(m+n)$
+with $m,n$ positive integers. After that change of variable use
+\[
+ x\longmapsto \frac{x^m(1-x)^n}{u^m(1-u)^n}.
+\]
+The composite polynomial $f$ has degree $D=m+n$ and $A'=f(A)$ has
+between two and $|A|-1$ elements. All finite critical values lie in
+$\{0,1\}\subset A'$. Thus the distinct finite preimages of $A'$ number
+$D|A'|-(D-1)$, by counting multiplicities using $f'$. They include $A$.
+The remaining ones are the roots of a polynomial over $\Q$ of degree
+$E=D(|A'|-1)+1-|A|$. For $f(y_i)\notin A'$,
+\[
+ R_{A'}(f(y))\le R_A(y)+E\sum_i h(y_i)+O(1).
+\]
+Indeed, outside a fixed finite set of primes, any extra prime divides
+the homogeneous value of the remaining polynomial at some $(u_i,v_i)$,
+whose absolute value is $O(\exp(Eh(y_i)))$. Also
+$h(f(y_i))=D h(y_i)+O(1)$. To see this, clear the fixed denominators.
+The degree-$D$ homogenization of $f$ and a fixed multiple of $v^D$
+have no common projective zero, so their maximum absolute value is
+comparable to $\max(|u|,v)^D$ by compactness. At coprime $(u,v)$ their
+common divisor is bounded in terms of the fixed denominator and leading
+coefficient, by reduction modulo $v$.
+
+Apply induction to $A'$ with loss $\min(1,\delta/D)$, and substitute
+the last two estimates. The exceptional polynomial pulls back to a
+nonzero polynomial because $f(\Q)$ is infinite. Multiply it by the
+factors excluding $f(y_i)\in A'$. This proves \eqref{eq:marked}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:cluster}, following \cite{brofos}]
+Write $X=P^{1-\eta}$. Fix $l$ large and $\delta>0$ small enough that
+\begin{equation}\label{eq:saving}
+ ((1+\delta)l+1)(1-\eta)<l-1.
+\end{equation}
+Choose an integral linear form $L(x)=x_0+\sum_{i=1}^l w_i x_i$ which
+is nonzero on every nonzero integral vector in $[-B,B]^{l+1}$, for
+example by using successive powers of $2B+1$. Take $A$ to consist
+of $0,1$ and all the numbers $h_i/L(h)$, $1\le i\le l$, from these
+nonzero vectors. These choices are independent of $S$.
+
+If the solution set is sufficiently large in terms of $B,\eta$, choose
+$x_0,\ldots,x_l$ in it so that $D_0=L(x)\ne0$ and $y_i=x_i/D_0$ avoid the
+marks and the exceptional polynomial in \eqref{eq:marked}. Indeed,
+clearing denominators gives a nonzero polynomial condition in $x$,
+since the substitution parametrizes every $y$ by taking $D_0=1$.
+A nonzero polynomial cannot vanish on a Cartesian grid having more
+elements in each coordinate than its degree.
+
+Apart from a fixed finite set, primes in $S$ dividing $D_0$ divide
+every $x_i$. In fact $x\equiv c_p h\bmod p$ and the bounded integer
+$L(h)$ must be zero at such a prime once $p$ is large enough.
+Write $V$ for the sum of their logarithms, excluding the fixed set.
+Then $h(y_i)\le\log X-V+O(1)$. At each remaining large prime of $S$,
+$y_i$ reduces to a mark for \emph{every} $i$, since $D_0$ is a unit.
+The denominators of the $y_i$ together contribute at most
+$\log |D_0|\le\log X+O(1)$. The finite marked differences for each $i$
+contribute at most $|A|h(y_i)+O(1)$ before removing repetitions.
+Consequently
+\[
+ R_A(y)\le\log X+|A|\sum_i h(y_i)
+       -(l-1)(\log P-V)+O(1).
+\]
+Combining with \eqref{eq:marked} gives
+\[
+ (l-1)\log P\le ((1+\delta)l+1)\log X-(1+\delta l)V+O(1).
+\]
+By \eqref{eq:saving}, $P$ is bounded. Then $|z|\le X$ bounds the
+number of solutions as well. This also covers the empty prime set.
+\end{proof}
+
+\sect{A Fourier estimate for smooth weights}
+Write $D_K=K/\log K$, $e(x)=\exp(2\pi i x)$, and $\|x\|$ for the
+distance to the nearest integer. We adapt the frequency grouping in
+\cite{brofos} to arbitrary unit steps and translations.
+
+\begin{lemma}\label{lem:smooth}
+Fix $0<c,\lambda<1$, $A\ge1$ and $0<\rho<1$. Let $S$ be any set of
+primes in $(cK,K]$. Let $W_p$ have mean one on $\Z/p\Z$ and suppose that
+for centered representatives $0<|h|\le p/2$ we have
+\[
+ |\widehat W_p(h)|\le\min\{\rho,A/(1+h^2)\},\qquad
+ \widehat W_p(h)=p^{-1}\sum_{x\bmod p}W_p(x)e(-hx/p).
+\]
+If $p\nmid u_p$ for $p\in S$, then for any interval $J$ of
+$N\ge\exp(\lambda K)$ consecutive integers,
+\[
+ \frac1N\sum_{j\in J}\prod_{p\in S}W_p(u_pj+v_p)
+       =1+O(\exp(-\gamma D_K))
+\]
+uniformly in the data, with constants depending only on the fixed
+parameters and $\gamma>0$.
+\end{lemma}
+
+\begin{proof}
+Let $d=|S|$ and $P=\prod_{p\in S}p$. By the prime number theorem,
+$d\le2D_K$ and $\log P\le2K$ for large $K$. In the Fourier expansion
+write $h=(h_p)_{p\in S}$ for a word of centered representatives and
+$\theta_h=\sum_{p\in S}u_ph_p/p$. Translations contribute only phases.
+The zero word contributes one. Each nonzero word contributes at most
+\[
+ \min\{1,(2N\|\theta_h\|)^{-1}\}
+       \prod_{p\in S}|\widehat W_p(h_p)|
+\]
+in absolute value, by the geometric sum. The reduced denominator of
+$\theta_h$ is the product of the primes on which $h_p\ne0$. Indeed,
+clear those denominators and reduce modulo each such prime.
+
+For $\|\theta_h\|>\exp(-\lambda K/2)$ the total is
+$O(\exp(-\lambda K/2)C_A^d)$, since the sum of the Fourier moduli at
+each prime is bounded by a constant $C_A$. Every remaining nonzero
+word has at least $\lambda D_K/2$ nonzero entries, by the denominator
+calculation. Fix $T\ge1$ integral. Group the remaining nonzero words by
+the positions and values of all entries with $|h_p|>T$. In one group
+fix $h^0$ and set
+\[
+ z_h=P\bigl(\langle\theta_h\rangle-\langle\theta_{h^0}\rangle\bigr),
+ \qquad \langle x\rangle=x-\lfloor x+1/2\rfloor .
+\]
+These are integers with $|z_h|\le2P\exp(-\lambda K/2)\le P^{1-\lambda/8}$
+for large $K$. At every $p\in S$,
+\[
+ z_h\equiv(P/p)u_p(h_p-h_p^0)\pmod p,\qquad |h_p-h_p^0|\le2T.
+\]
+The integer $z_h$ recovers each $h_p$ modulo $p$ and hence the entire
+word. Lemma~\ref{lem:cluster} bounds the size of a group by $C(T,\lambda)$.
+
+Take a factor $\rho$ for each nonzero entry. At a recorded entry there
+is a further factor at most $A/(\rho(1+h_p^2))$. Summing over all
+possible records bounds the remaining contribution by
+\[
+ C(T,\lambda)\rho^{\lambda D_K/2}
+ \left(1+\sum_{|n|>T}\frac{A}{\rho(1+n^2)}\right)^d .
+\]
+Choose $T$ so large that the logarithm of the parenthesized factor is
+below $-\lambda\log\rho/8$. Since $d\le2D_K$, this proves the estimate.
+The size of $C(T,\lambda)$ affects the threshold only.
+\end{proof}
+
+\sect{Sharp intervals and deletions modulo prime squares}
+
+A direct expansion of an interval indicator would lose the summable
+decay in Lemma~\ref{lem:smooth}. We expand around a smooth function
+supported inside each interval. When few error factors occur, we fix
+the corresponding residues exactly. When many occur, we only need
+their small mean absolute values.
+
+\begin{lemma}\label{lem:sharp}
+Fix $0<c,b,\lambda<1$ and $C>0$. For each $p$ in a set $S$ of primes
+in $(cK,K]$ let $I_p$ be an interval of $L_p\ge bp$ consecutive residues
+modulo $p$, where $L_p\le p$. Start with the condition
+$u_p j+v_p\in I_p\bmod p$, with $p\nmid u_p$, and delete at most $Cp$
+of its lifts modulo $p^2$. Let $f_p$ be the resulting indicator on
+$\Z/p^2\Z$ and $\mu_p$ its mean. Then, uniformly for every interval $J$
+of $N\ge\exp(\lambda K)$ consecutive integers,
+\[
+  \frac1N\sum_{j\in J}\prod_{p\in S}f_p(j)
+     =\left(\prod_{p\in S}\mu_p\right)
+         \bigl(1+O(\exp(-\gamma D_K))\bigr)
+\]
+for some $\gamma>0$ depending only on the fixed parameters.
+\end{lemma}
+
+\begin{proof}
+Let $d=|S|\le2D_K$ and $s=\lfloor\lambda D_K/8\rfloor$. Choose
+$0<\tau<b/4$ so small that, for all sufficiently large $K$,
+\begin{equation}\label{eq:tau}
+ 2^d(2\tau)^s\le \exp(-D_K)(b/2)^d.
+\end{equation}
+This is possible since $s\ge\lambda D_K/9$ eventually.
+For $H_p=\lfloor\tau p\rfloor$ let $I'_p$ consist of the first
+$L_p-H_p+1$ residues of $I_p$ in their given order and set
+\[
+ U_p(x)=\frac1{H_p}\sum_{h=0}^{H_p-1}\ind_{I'_p}(x-h),
+ \qquad F_p(j)=U_p(u_p j+v_p).
+\]
+Then $0\le U_p\le\ind_{I_p}$ and its mean $m_p=(L_p-H_p+1)/p$
+is at least $b/2$. The normalized function $U_p/m_p$ satisfies
+Lemma~\ref{lem:smooth} with constants depending only on $b,\tau$.
+Indeed, up to a phase its Fourier coefficients are products of two
+normalized geometric sums, of lengths $H_p$ and $L_p-H_p+1$.
+Each sum of length $L$ has modulus at most
+$\min(1,p/(2L|h|))$ at a nonzero centered frequency $h$. For each
+fixed $h\ne0$ the first modulus tends to
+$|\sin(\pi\tau h)/(\pi\tau h)|<1$. The decay controls all but finitely
+many $h$, giving a uniform gap.
+
+Write $R_p=f_p-F_p$ and $q_p=\E|R_p|$, with means taken modulo $p^2$.
+We have $\mu_p\ge b-C/p\ge b/2$ and $q_p\le\tau+C/p\le2\tau$ for large
+$K$. The negative part of $R_p$ is supported on the deleted classes.
+In particular,
+\begin{equation}\label{eq:abs}
+ m_p+q_p=\mu_p+2\E\max(-R_p,0)\le\mu_p+2C/p,
+ \qquad
+ \prod_{p\in S}(m_p+q_p)\ll\prod_{p\in S}\mu_p.
+\end{equation}
+The last inequality follows from $\sum_{p\in S}1/p\le d/(cK)$.
+This keeps the error relative to the desired density.
+
+Expand $\prod_{p\in S}(F_p+R_p)$. For $U\subseteq S$ take $R_p$ at
+$p\in U$ and $F_p$ elsewhere. If $|U|<s$, condition on $j$ modulo
+\[
+ Q=\prod_{p\in U}p^2\le K^{2s}\le\exp(\lambda K/4).
+\]
+Every class contributes $N/Q+O(1)$ consecutive values of the new index,
+at least $\exp(\lambda K/2)$ for large $K$. The factors $R_p$ are
+constant on this class, and the remaining steps $u_p Q$ are units
+at their primes. Lemma~\ref{lem:smooth}, applied with $\lambda/2$,
+therefore gives
+\begin{align*}
+ \frac1N\sum_{j\in J}\prod_{p\in U}R_p(j)\prod_{p\in S\setminus U}F_p(j)
+ &=\prod_{p\in U}\E R_p\prod_{p\in S\setminus U}m_p\\
+ &\quad+O\left(\exp(-\gamma D_K)
+           \prod_{p\in U}q_p\prod_{p\in S\setminus U}m_p\right).
+\end{align*}
+Indeed the Chinese remainder theorem factors the average of the signed
+product over the $Q$ classes, and likewise the average of the absolute
+product in the error term. More explicitly, replacing the relative
+size of each class by $1/Q$ costs at most
+$(Q/N)\prod_{p\in U}q_p\prod_{p\in S\setminus U}m_p$ in the main term,
+since each class has weight $1/Q+O(1/N)$ with absolute rounding error
+at most $1/N$. As $Q/N\le\exp(-3\lambda K/4)$, decreasing $\gamma$
+absorbs this error. Summing the errors now costs
+$O(\exp(-\gamma D_K)\prod\mu_p)$ by \eqref{eq:abs}.
+
+If $|U|\ge s$, retain just $s$ residual factors in the absolute bound,
+using $|R_p|,|F_p|\le1$ for all others. By the same estimate for $Q$
+and the Chinese remainder theorem, the average of this absolute
+product is at most $2(2\tau)^s$. The corresponding independent main
+term has modulus at most $(2\tau)^s$. There are at most $2^d$ terms,
+so \eqref{eq:tau} controls both tails. The sum of all independent main
+terms is $\prod(m_p+\E R_p)=\prod\mu_p$, as required.
+\end{proof}
+
+\sect{The binomial coefficients}
+\begin{proof}[Proof of Theorem~\ref{th:count}]
+Suppose $\Delta>0$ and, by reducing $\varepsilon$, take
+$0<\varepsilon<1$. For a prime $p$ write $[x]_p$ for the least
+nonnegative residue. Choose small constants $c,b\in(0,1/2)$.
+Call $p\le K$ exceptional if $p\le cK$ or if, for at least one $i$,
+\[
+ [k_i]_p>(1-b)p .
+\]
+The latter primes above $cK$ lie in intervals
+\[
+ \frac{k_i}{t}<p\le\frac{k_i}{t-b},\qquad
+ t=\lfloor k_i/p\rfloor+1\le 1+1/c.
+\]
+The total length over $i,t$ is $O(rbK)$, by summing
+$bk_i/(t(t-b))$. The prime number theorem gives
+$\sum_{p\ {\rm exceptional}}\log p\le cK+O(rbK)+o(K)$, uniformly in
+the list. Indeed, $\sup_{0\le x\le 2K}|\sum_{p\le x}\log p-x|=o(K)$
+and there are only a bounded number of intervals after fixing $c,r$.
+
+Put $B=\prod_{p\ {\rm exceptional}}p^{e_p}$. The primes at most
+$\sqrt K$ contribute $O(\sqrt K\log K)$ to $\log B$, since $p^{e_p}\le pK$.
+For larger primes $e_p=2$. Choosing $c$ and then $b$ sufficiently small
+in terms of $\varepsilon,r$ gives $\log B\le\varepsilon K/3$ for large
+$K$. Exactly $B\prod_{p\ {\rm exceptional}}\delta_p$ classes modulo
+$B$ pass the exceptional tests.
+
+Fix such a class and write $j=j_0+Bt$. The variable $t$ runs through
+$N/B+O(1)\ge\exp(\varepsilon K/2)$ consecutive integers in the given
+interval. For each remaining prime $p$, we have $p^2>K$ and $p\nmid B$.
+The units and second digits of $m(j)$ must satisfy
+\begin{equation}\label{eq:two}
+ [m(j)]_p < p-\max_i[k_i]_p,\qquad
+ [\lfloor m(j)/p\rfloor]_p < p-\max_i\lfloor k_i/p\rfloor .
+\end{equation}
+By Kummer's theorem these conditions are necessary and sufficient.
+The first interval has length at least $bp$. Let
+$h_p=\max_i\lfloor k_i/p\rfloor\le K/p$.
+
+If $p\nmid d$, the first test is an interval test in $t$ with unit
+slope $Bd$. Of the lifts modulo $p^2$, at most $ph_p\le K$ are lost
+to the second test. If $p\mid d$ the first test holds identically,
+by $\delta_p>0$. When $p^2\nmid d$, the second digit is affine in $t$
+modulo $p$ with unit slope $Bd/p$, so exactly $ph_p$ classes modulo
+$p^2$ fail. When $p^2\mid d$, both digits are fixed and pass by
+$\delta_p>0$. In the last two cases we can take the initial interval
+to be all of $\Z/p\Z$ with slope one.
+
+Thus Lemma~\ref{lem:sharp} applies with $\lambda=\varepsilon/2$ and
+$C=1/c$, since $K<p/c$. The local means remain $\delta_p$ because
+$t\mapsto j_0+Bt$ permutes the classes modulo $p^2$. Summing over the
+allowed exceptional classes gives the result. The relative rounding
+error $O(B/N)$ is absorbed into the stated error term.
+\end{proof}
+
+For $r=1$, $a=0$, $d=1$, $K=k_1=k$, the full-period density is
+\[
+ \Delta=\prod_{p\le k}\prod_{\nu=0}^{e_p-1}
+ \left(1-\frac{[\lfloor k/p^\nu\rfloor]_p}{p}\right).
+\]
+These factors follow by choosing the base-$p$ digits independently.
+In the notation of \cite{ssw} this density is $R_k/M_k=1/\widehat g(k)$.
+The proof of \cite[Theorem~5.2]{ssw} counts whole periods with a remainder
+of size $O(R_k)$, giving a relative error $O(M_k/N)$ for an interval of
+length $N$. Theorem~\ref{th:count} works even when $N$ is exponentially
+shorter than $M_k$. The prediction for the first admissible $n$ in
+\cite[Theorem~5.1]{ssw} uses a heuristic at a much shorter scale. Our proof requires
+a fixed $\varepsilon>0$ before $K$ tends to infinity. In particular,
+the parameters in Lemma~\ref{lem:cluster} cannot simply be allowed to
+grow with $K$.
+
+\paragraph{Attribution and scope.}
+OpenAI Codex carried out the mathematical search, developed the argument
+and wrote this manuscript under the direction of Juan Camilo Osorio-Oviedo.
+Separate AI agents assisted with checks and critical review. No human
+mathematical review is claimed. The use of the recent joint radical theorem
+is confined to \eqref{eq:marked} for two marks. Brofos's original proof
+of the next step is \bo{Cluster}{clusterBound}. We refer to these public
+Lean sources as mathematical inputs. A separate Lean proof verifies
+Theorem~\ref{th:root} directly with a weighted sieve. The stronger
+count in Theorem~\ref{th:count} is proved here on paper.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{alvarez}
+A.~Alvarez,
+\href{https://github.com/Gusanidas/erdos-1095/tree/b8b06bc744fa76f27532021d1b33f37af4cdcfc4}{\emph{Erd\H{o}s Problem 1095. $\log g(k)<0.427k$}},
+research note and Lean source, revision \texttt{b8b06bc7}, December 2026.
+
+\bibitem{brofos}
+J.~Brofos,
+\href{https://github.com/sesco-llc/erdos-451/tree/37c03502cdb579d15fa4200d620206c10a81ab6d}{\emph{Prime avoidance in consecutive integers}},
+research note and Lean source, revision \texttt{37c03502}, December 2026.
+See in particular \bo{Interface}{Interface}, \bo{Rational}{Rational},
+\bo{Marks}{Marks}, \bo{Cluster}{Cluster} and \bo{Fourier}{Fourier}.
+
+\bibitem{ees}
+E.\,F.~Ecklund, Jr., P.~Erd\H{o}s and J.\,L.~Selfridge,
+\href{https://www.renyi.hu/~p_erdos/1974-01.pdf\#page=2}{\emph{A new function associated with the prime factors of $\binom nk$}},
+Math. Comp. \textbf{28} (1974), 647--649.
+
+\bibitem{fc}
+The Formal Conjectures authors,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1095.lean}{\emph{Erd\H{o}s Problem 1095}},
+problem statement and variants, consulted December 2026.
+
+\bibitem{oai}
+OpenAI,
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Vojta/Unbounded/LinearForms/Bounds.lean}{\emph{Linear forms and joint radical bounds}},
+Lean theorem \texttt{jointRadicalBound}, revision \texttt{d8a83e95}, 2026.
+See the \href{https://github.com/sesco-llc/erdos-451/blob/37c03502cdb579d15fa4200d620206c10a81ab6d/PROVENANCE.md}{dependency and adaptation record} of \cite{brofos}.
+
+\bibitem{ssw}
+B.~Sorenson, J.\,P.~Sorenson and J.~Webster,
+\href{https://msp.org/obs/2020/4-1/obs-v4-n1-p23-s.pdf}{\emph{An algorithm and estimates for the Erd\H{o}s--Selfridge function}},
+Open Book Series \textbf{4} (2020), 371--385.
+\end{thebibliography}
+\endgroup
+\end{document}
